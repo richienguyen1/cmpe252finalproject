@@ -6,12 +6,14 @@ class FolderReader:
 
     folderPath: str
     imageDataArray: list
+    augmentDataArray: list
 
     def __init__(self, folderPath: str):
         self.folderPath = folderPath
         self.imageDataArray = []
+        self.augmentDataArray = []
     
-    def read_folder(self) -> list:
+    def read_folder(self) -> None:
         try:
             print(f"folder {self.folderPath}")
             inputFolder = Path(self.folderPath)
@@ -20,9 +22,11 @@ class FolderReader:
                 if imagePaths.suffix.lower() in imageFiletypes:
                     with Image.open(imagePaths) as image:
                         rgbImage = image.convert("RGB")
+                        rgbAug = rgbImage.transpose(Image.FLIP_TOP_BOTTOM)
                         flattenedImage = np.asarray(rgbImage).reshape(-1, 3)
+                        flattenedAug = np.asarray(rgbAug).reshape(-1, 3)
                         self.imageDataArray.append(flattenedImage)
-            return self.imageDataArray
+                        self.augmentDataArray.append(flattenedAug)
         except Exception as e:
             print(f"error in reading folder: {e}")
 
